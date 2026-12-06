@@ -1,0 +1,37 @@
+[build]
+  command = "npm run build"
+  publish = "client/dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[functions]
+  node_bundler = "esbuild"
+  # sharp ships native binaries — install it alongside the function instead of bundling it
+  external_node_modules = ["sharp"]
+
+[functions.cleanup]
+  schedule = "@hourly"
+
+# API → Express (serverless)
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
+# /asset-proxy (signed model files from Meshy/Tripo) is served by netlify/edge-functions/asset-proxy.ts
+
+# SPA fallback
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "same-origin"
+    X-Frame-Options = "DENY"

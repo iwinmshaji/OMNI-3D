@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+
+/* Palette taken from the hero artwork: near-black ink, charcoal, crimson/blood glow, cold white light. */
+@theme {
+  --color-ink-950: #050507;
+  --color-ink-900: #0a0a0e;
+  --color-ink-800: #111116;
+  --color-ink-700: #1a1a21;
+  --color-ink-600: #26262f;
+  --color-blood-300: #fda4af;
+  --color-blood-400: #fb5a78;
+  --color-blood-500: #e11d48;
+  --color-blood-600: #be123c;
+  --color-blood-800: #6b0f22;
+  --color-blood-900: #3a0812;
+  --color-frost-50: #f5f7fb;
+  --color-frost-200: #dce4f2;
+  --color-frost-400: #9aa6ba;
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  @apply bg-ink-950 text-frost-200 font-sans antialiased;
+  min-height: 100vh;
+}
+
+/* Page-wide atmosphere so every section shares the artwork's colouring */
+.page-bg {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60rem 40rem at 85% -10%, rgb(225 29 72 / 0.14), transparent 60%),
+    radial-gradient(50rem 35rem at 0% 60%, rgb(107 15 34 / 0.22), transparent 65%),
+    radial-gradient(40rem 30rem at 70% 110%, rgb(220 228 242 / 0.05), transparent 60%),
+    linear-gradient(180deg, #07070a 0%, #050507 100%);
+}
+.page-bg::after {
+  /* fine diagonal scratch lines, like the glass cracks in the artwork */
+  content: ''; position: absolute; inset: 0; opacity: 0.05;
+  background-image: repeating-linear-gradient(115deg, #fff 0 1px, transparent 1px 140px),
+    repeating-linear-gradient(28deg, #fff 0 1px, transparent 1px 220px);
+}
+
+.hero-art {
+  background-image: url('/hero-bg.webp');
+  background-size: cover;
+  background-position: 70% 35%;
+}
+.hero-shade {
+  background:
+    linear-gradient(90deg, #050507 0%, rgb(5 5 7 / 0.92) 28%, rgb(5 5 7 / 0.45) 55%, rgb(5 5 7 / 0.1) 75%),
+    linear-gradient(0deg, #050507 0%, transparent 30%);
+}
+@media (max-width: 768px) {
+  .hero-shade { background: linear-gradient(180deg, rgb(5 5 7 / 0.55) 0%, rgb(5 5 7 / 0.85) 45%, #050507 100%); }
+}
+
+.glass {
+  @apply rounded-2xl border border-white/[0.08] backdrop-blur-xl;
+  background: linear-gradient(160deg, rgb(26 26 33 / 0.72), rgb(10 10 14 / 0.62));
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.02) inset, 0 20px 60px -20px rgb(0 0 0 / 0.8);
+}
+.glass-glow { box-shadow: 0 0 0 1px rgb(225 29 72 / 0.25) inset, 0 0 40px -10px rgb(225 29 72 / 0.35), 0 20px 60px -20px rgb(0 0 0 / 0.8); }
+
+.text-glow {
+  background: linear-gradient(100deg, #fff 0%, #fda4af 35%, #e11d48 75%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 22px rgb(225 29 72 / 0.45));
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 font-display font-semibold text-white transition
+    disabled:cursor-not-allowed disabled:opacity-40;
+  background: linear-gradient(135deg, #e11d48, #9f1239);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1) inset, 0 10px 30px -8px rgb(225 29 72 / 0.6);
+}
+.btn-primary:not(:disabled):hover { filter: brightness(1.12); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.15) inset, 0 12px 40px -6px rgb(225 29 72 / 0.8); }
+.btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-frost-200 transition
+    hover:border-blood-500/50 hover:bg-blood-500/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40;
+}
+.icon-btn {
+  @apply grid h-9 w-9 place-items-center rounded-lg border border-white/10 bg-ink-900/70 text-frost-200 transition hover:border-blood-500/60 hover:text-white;
+}
+.icon-btn[aria-pressed='true'] { @apply border-blood-500/70 bg-blood-500/15 text-white; }
+
+.chip { @apply rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-frost-400 transition hover:text-white; }
+.chip[aria-pressed='true'] { @apply border-blood-500/70 bg-blood-500/15 text-white; }
+
+.section-title { @apply font-display text-2xl font-bold text-white sm:text-3xl; }
+
+@keyframes indeterminate { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+.indeterminate { animation: indeterminate 1.4s ease-in-out infinite; }
+
+.fade-in { animation: fade 0.5s ease both; }
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: reduce) { .fade-in, .indeterminate { animation: none; } }

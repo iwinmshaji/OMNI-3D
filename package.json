@@ -1,0 +1,24 @@
+{
+  "name": "omni3d",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Omni3D — AI image-to-3D generator (React + Express + Meshy)",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c magenta,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "build:all": "npm run build -w server && npm run build -w client",
+    "start": "npm run build:all && npm run start -w server",
+    "test": "npm test -w server",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w client"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
