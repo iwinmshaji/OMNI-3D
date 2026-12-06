@@ -58,7 +58,7 @@ export function GenerationProgress({ images, phase, status, providerName, onCanc
         <div className="flex gap-2">
           {images.map((img) => (
             <figure key={img.id} className="relative">
-              <img src={img.previewUrl} alt={`${img.view} reference`} className={`h-14 w-14 rounded-lg border object-cover ${img.view === 'front' ? 'border-blood-500/70' : 'border-white/10'}`} />
+              <img src={img.previewUrl} alt={`${img.view} reference`} className={`h-14 w-14 rounded-lg border bg-ink-950 object-contain ${img.view === 'front' ? 'border-blood-500/70' : 'border-white/10'}`} />
               <figcaption className="mt-1 text-center text-[10px] capitalize text-frost-400">{img.view}</figcaption>
             </figure>
           ))}

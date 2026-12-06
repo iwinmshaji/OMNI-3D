@@ -80,7 +80,7 @@ export function UploadPanel({ images, onChange, maxImages, disabled }: Props) {
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {images.map((img, idx) => (
                 <li key={img.id} className={`relative overflow-hidden rounded-xl border bg-ink-900/80 ${img.view === 'front' ? 'border-blood-500/70 shadow-[0_0_24px_-6px_rgba(225,29,72,0.7)]' : 'border-white/10'}`}>
-                  <img src={img.previewUrl} alt={`${img.view} reference`} className="aspect-square w-full object-cover" />
+                  <img src={img.previewUrl} alt={`${img.view} reference`} className="aspect-square w-full bg-ink-950 object-contain" />
                   {img.view === 'front' && (
                     <span className="absolute left-2 top-2 flex items-center gap-1 rounded-md bg-blood-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                       <Star className="h-3 w-3 fill-current" /> Front
