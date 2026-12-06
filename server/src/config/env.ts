@@ -6,7 +6,10 @@ const schema = z.object({
   PORT: z.coerce.number().default(8787),
   MESHY_API_KEY: z.string().default(''),
   MESHY_API_BASE: z.string().url().default('https://api.meshy.ai'),
-  AI_PROVIDER: z.enum(['meshy', 'tripo']).default('meshy'),
+  AI_PROVIDER: z.enum(['meshy', 'tripo', 'huggingface']).default('meshy'),
+  // Free Hugging Face Space (TRELLIS). A free HF token gives your own daily GPU quota.
+  HF_TOKEN: z.string().default(''),
+  HF_SPACE: z.string().url().default('https://trellis-community-trellis.hf.space'),
   TRIPO_API_KEY: z.string().default(''),
   TRIPO_API_BASE: z.string().url().default('https://openapi.tripo3d.ai/v3'),
   TRIPO_MODEL: z.string().default('v3.5-20261108'),

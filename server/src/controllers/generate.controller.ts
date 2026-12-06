@@ -113,6 +113,7 @@ export const status: RequestHandler = async (req, res, next) => {
       error: t.error,
       cancellable: caps.cancellableStatuses.includes(t.status),
       mode: rec.kind,
+      clientStream: t.clientStream ?? null,
     });
   } catch (e) { next(e); }
 };
@@ -134,6 +135,18 @@ function files(t: ProviderTask, taskId: string) {
     }),
   }));
 }
+
+/** POST /api/generate/:taskId/complete — the browser reports a finished clientStream job (free Hugging Face provider). */
+export const complete: RequestHandler = async (req, res, next) => {
+  try {
+    const { rec } = await ownedTask(req);
+    if (!provider.reportResult) throw new HttpError(404, 'NOT_SUPPORTED', 'This provider reports results itself.');
+    const body = z.object({ modelUrl: z.string().url().optional(), error: z.string().max(2000).optional() })
+      .refine((b) => !!b.modelUrl !== !!b.error, 'send either modelUrl or error').parse(req.body);
+    await provider.reportResult(rec.providerTaskId, body);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+};
 
 /** GET /api/generate/:taskId/result */
 export const result: RequestHandler = async (req, res, next) => {

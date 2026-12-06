@@ -39,7 +39,7 @@ export function SettingsPanel({ caps, value, onChange, disabled }: Props) {
             {caps.polygonDensity.map((d) => <Chip key={d} on={value.polygonDensity === d} onClick={() => set('polygonDensity', d)}>{label(d)}</Chip>)}
           </Group>
           <div className="space-y-3">
-            <Toggle label="Texture generation" checked={value.texture} onChange={(v) => set('texture', v)} />
+            {caps.textureToggle !== false && <Toggle label="Texture generation" checked={value.texture} onChange={(v) => set('texture', v)} />}
             {caps.pbr && value.texture && (
               <Toggle label="PBR materials" hint="Metallic, roughness & normal maps" checked={value.pbr} onChange={(v) => set('pbr', v)} />
             )}

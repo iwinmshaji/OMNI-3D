@@ -17,8 +17,13 @@ export function useGeneration() {
   const [cancelMsg, setCancelMsg] = useState<string | null>(null);
   const timer = useRef<number>();
   const failures = useRef(0);
+  const stream = useRef<EventSource>();
 
-  const stop = () => window.clearTimeout(timer.current);
+  const stop = () => {
+    window.clearTimeout(timer.current);
+    stream.current?.close();
+    stream.current = undefined;
+  };
 
   const poll = useCallback((id: string) => {
     const tick = async () => {
@@ -43,6 +48,7 @@ export function useGeneration() {
           sessionStorage.removeItem(STORAGE_KEY);
           return;
         }
+        if (s.clientStream) return listen(s);
         timer.current = window.setTimeout(tick, POLL_MS);
       } catch (e) {
         const err = e as ApiError;
@@ -55,6 +61,38 @@ export function useGeneration() {
         setPhase('error');
         if (err.status === 404) sessionStorage.removeItem(STORAGE_KEY);
       }
+    };
+    /**
+     * Free Hugging Face provider: the GPU job only keeps running while someone listens to its event stream,
+     * so the browser listens here and then reports the outcome to our server.
+     */
+    const listen = (s: TaskStatusResponse) => {
+      const es = new EventSource(s.clientStream!.url);
+      stream.current = es;
+      let settled = false;
+      const report = async (body: { modelUrl?: string; error?: string }) => {
+        settled = true;
+        es.close();
+        stream.current = undefined;
+        try { await api.complete(id, body); }
+        catch (e) { setError((e as Error).message); setPhase('error'); return; }
+        tick(); // the server now answers SUCCEEDED / FAILED
+      };
+      es.onmessage = (ev) => {
+        const m = JSON.parse(ev.data);
+        if (m.msg === 'estimation') setStatus({ ...s, status: 'PENDING', stage: 'queued', queuePosition: m.rank > 0 ? m.rank : null });
+        else if (m.msg === 'process_starts') setStatus({ ...s, status: 'IN_PROGRESS', stage: 'generating', queuePosition: null });
+        else if (m.msg === 'progress') {
+          const p = m.progress_data?.[0];
+          const pct = typeof p?.progress === 'number' ? p.progress * 100 : p?.length ? (p.index / p.length) * 100 : null;
+          if (pct !== null) setStatus({ ...s, status: 'IN_PROGRESS', stage: 'generating', progress: Math.round(pct) });
+        } else if (m.msg === 'process_completed') {
+          const url = m.output?.data?.[2]?.url ?? m.output?.data?.[1]?.url;
+          report(m.success && url ? { modelUrl: url } : { error: m.output?.error ?? m.output?.title ?? 'The free GPU service could not generate this model.' });
+        } else if (m.msg === 'unexpected_error') report({ error: m.message ?? 'The free GPU service hit an unexpected error.' });
+      };
+      // shortcut: a page refresh drops this stream, which stops the job; the user then sees this error and retries
+      es.onerror = () => { if (!settled) report({ error: 'Lost the connection to the free Hugging Face GPU service, so the job stopped. Please try again.' }); };
     };
     tick();
   }, []);

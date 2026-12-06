@@ -2,7 +2,8 @@ export const ASSET_PROXY = '/asset-proxy';
 
 /** Provider file hosts the proxy may fetch from (keep in sync with netlify/edge-functions/asset-proxy.ts). */
 export const isAssetHost = (host: string) =>
-  host === 'assets.meshy.ai' || host.endsWith('.tripo3d.com') || host.endsWith('.tripo3d.ai');
+  host === 'assets.meshy.ai' || host.endsWith('.tripo3d.com') || host.endsWith('.tripo3d.ai') ||
+  host === 'trellis-community-trellis.hf.space';
 
 /**
  * Rewrites a signed provider file URL to a same-origin path (/asset-proxy?u=...), so the viewer can load it

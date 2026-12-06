@@ -5,7 +5,7 @@ import { env } from '../config/env.js';
 import { HttpError } from '../utils/httpError.js';
 import { clientIp } from '../utils/clientIp.js';
 import { upload } from '../controllers/upload.controller.js';
-import { download, generate, getConfig, remove, result, status } from '../controllers/generate.controller.js';
+import { complete, download, generate, getConfig, remove, result, status } from '../controllers/generate.controller.js';
 
 const uploader = multer({
   storage: multer.memoryStorage(), // files live only in memory until processed into the temporary store
@@ -34,5 +34,6 @@ api.post('/upload', limited(10), uploader.array('images', 4), upload);
 api.post('/generate', limited(5), generate);
 api.get('/generate/:taskId/status', status);
 api.get('/generate/:taskId/result', result);
+api.post('/generate/:taskId/complete', complete);
 api.get('/generate/:taskId/download/:format', download);
 api.delete('/generate/:taskId', remove);

@@ -37,5 +37,9 @@ export const api = {
 
   status: (taskId: string) => request<TaskStatusResponse>(`/api/generate/${taskId}/status`),
   result: (taskId: string) => request<TaskResult>(`/api/generate/${taskId}/result`),
+  complete: (taskId: string, body: { modelUrl?: string; error?: string }) =>
+    request<{ ok: boolean }>(`/api/generate/${taskId}/complete`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    }),
   cancel: (taskId: string) => request<{ deleted: boolean }>(`/api/generate/${taskId}`, { method: 'DELETE' }),
 };

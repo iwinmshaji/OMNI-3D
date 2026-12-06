@@ -9,7 +9,8 @@ Upload 1–4 photos of an object → Meshy AI builds a textured 3D model → ins
 ## 1. Requirements
 
 - **Node.js 20+** (`node -v`)
-- An AI provider key (set `AI_PROVIDER` to match):
+- An AI provider (set `AI_PROVIDER` to match):
+  - **Hugging Face** (free, daily GPU limit) — `AI_PROVIDER=huggingface` + a free token from https://huggingface.co/settings/tokens → `HF_TOKEN`. Runs Microsoft TRELLIS on a public Space; GLB output; the browser keeps the job's connection open, so keep the tab open while it generates.
   - **Tripo3D** (default, free API credits on new accounts) — https://platform.tripo3d.ai → API Keys → `TRIPO_API_KEY`
   - **Meshy** (paid plan only) — https://www.meshy.ai/settings/api → `MESHY_API_KEY`
 

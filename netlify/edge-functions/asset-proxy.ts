@@ -1,7 +1,8 @@
 // Streams signed AI-provider model files through the site's own origin (no CORS issues, no function size limit).
 // Keep the host list in sync with server/src/utils/assets.ts.
 const isAssetHost = (host: string) =>
-  host === 'assets.meshy.ai' || host.endsWith('.tripo3d.com') || host.endsWith('.tripo3d.ai');
+  host === 'assets.meshy.ai' || host.endsWith('.tripo3d.com') || host.endsWith('.tripo3d.ai') ||
+  host === 'trellis-community-trellis.hf.space';
 
 export default async (req: Request) => {
   let target: URL;

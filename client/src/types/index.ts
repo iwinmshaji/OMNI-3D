@@ -28,6 +28,7 @@ export interface ProviderCapabilities {
   defaults: GenerationSettings;
   labels?: Record<string, string>;
   formatsNote?: string;
+  textureToggle?: boolean;
 }
 
 export interface AppConfig {
@@ -51,7 +52,9 @@ export interface TaskStatusResponse {
   startedAt: number | null;
   error: string | null;
   cancellable: boolean;
-  mode: 'single' | 'multi';
+  mode: string;
+  /** Set by the free Hugging Face provider: the browser must hold this event stream open while the job runs. */
+  clientStream: { url: string } | null;
 }
 
 export interface ResultFile {

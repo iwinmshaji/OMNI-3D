@@ -30,6 +30,8 @@ export interface ProviderCapabilities {
   labels?: Record<string, string>;
   /** Optional hint shown next to the output format picker. */
   formatsNote?: string;
+  /** false when texturing can't be switched off (the toggle is hidden). */
+  textureToggle?: boolean;
 }
 
 export type TaskStatus = 'PENDING' | 'IN_PROGRESS' | 'SUCCEEDED' | 'FAILED' | 'CANCELED';
@@ -47,6 +49,8 @@ export interface ProviderTask {
   thumbnailUrl: string | null;
   /** Set while the model exists but extra download formats are still being produced. */
   converting?: boolean;
+  /** The browser must hold this event stream open while the job runs (Hugging Face Spaces), then report back. */
+  clientStream?: { url: string };
 }
 
 export interface ReferenceImage {
@@ -67,4 +71,6 @@ export interface AIProvider {
   createTask(images: ReferenceImage[], settings: GenerationSettings): Promise<{ providerTaskId: string; kind: string }>;
   getTask(providerTaskId: string, kind: string): Promise<ProviderTask>;
   cancelTask(providerTaskId: string, kind: string): Promise<void>;
+  /** For clientStream providers: the browser reports the finished job's file URL or error. */
+  reportResult?(providerTaskId: string, result: { modelUrl?: string; error?: string }): Promise<void>;
 }
